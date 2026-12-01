@@ -76,9 +76,9 @@ export function buildTheaterHtmlDoc(options = {}) {
   if (/\$(?:[$&`'\d<])/.test(combinedScript)) {
     throw new Error('前端 <script> 内部严禁包含正则替换占位符 ($1/$2/$&/$\'/$`)');
   }
-  // 硬护栏 2：确保 <script> 内绝对不包含会提前闭合 HTML 标签的字面量 </script
-  if (new RegExp('<' + '/script', 'i').test(combinedScript)) {
-    throw new Error('前端 <script> 内部严禁出现字面量结束脚本标签，请使用字符串拼接');
+  // 硬护栏 2：确保 <script> 内绝对不包含会提前闭合 HTML/Markdown 代码块的字面量闭合标签
+  if (new RegExp('<' + '/(?:script|code|pre)', 'i').test(combinedScript)) {
+    throw new Error('前端 <script> 内部严禁出现字面量 </script>、</code> 或 </pre> 标签，否则会截断酒馆 Markdown 代码块');
   }
 
   // 硬护栏 3：编译期校验组合后的内联 JS 语法合法性

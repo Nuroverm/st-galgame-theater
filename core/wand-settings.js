@@ -315,7 +315,7 @@
           '</div>' +
           '<div class="preview-box bg-' + ui.bgMode + '" id="diffPreviewBox">' + mediaHtml + '</div>' +
           '<div class="toolbar">' +
-            '<span style="font-size:11.5px;color:#8c9ab2;">当前路径：<code>' + escHtml(cand.raw || '未配置') + '</code></span>' +
+            '<span style="font-size:11.5px;color:#8c9ab2;">当前路径：<span style="font-family:Consolas,monospace;color:#cbd5e1;">' + escHtml(cand.raw || '未配置') + '</span></span>' +
             '<div class="pill-group">' + bgPills + '</div>' +
           '</div>' +
           '<div class="emo-grid">' + emoGridHtml + '</div>' +

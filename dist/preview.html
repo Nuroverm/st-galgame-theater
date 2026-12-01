@@ -5348,6 +5348,23 @@ body.is-portal-mode .gal-stage-root {
   renderTheaterView();
   preloadSceneOutfits(0, { staticOnly: !shouldEagerPreloadTheater() });
   initSyncBindings();
+
+  // 楼层内「⚙ 差分/设置」按钮直接透传调用宿主魔法棒设置弹窗（轻量解耦，无需在每条楼层重复内嵌设置脚本）
+  (function bindInlineWandQuickBtn() {
+    const btn = document.getElementById('wandSettingsQuickBtn');
+    if (!btn || btn.__stQuickBound) return;
+    btn.__stQuickBound = true;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const hw = hostWindow();
+      if (typeof hw.__ST_THEATER_WAND_OPEN__ === 'function') {
+        hw.__ST_THEATER_WAND_OPEN__();
+      } else if (typeof window.__ST_THEATER_WAND_OPEN__ === 'function') {
+        window.__ST_THEATER_WAND_OPEN__();
+      }
+    });
+  })();
 })();
 
 (function () {
@@ -5667,7 +5684,7 @@ body.is-portal-mode .gal-stage-root {
           '</div>' +
           '<div class="preview-box bg-' + ui.bgMode + '" id="diffPreviewBox">' + mediaHtml + '</div>' +
           '<div class="toolbar">' +
-            '<span style="font-size:11.5px;color:#8c9ab2;">当前路径：<code>' + escHtml(cand.raw || '未配置') + '</code></span>' +
+            '<span style="font-size:11.5px;color:#8c9ab2;">当前路径：<span style="font-family:Consolas,monospace;color:#cbd5e1;">' + escHtml(cand.raw || '未配置') + '</span></span>' +
             '<div class="pill-group">' + bgPills + '</div>' +
           '</div>' +
           '<div class="emo-grid">' + emoGridHtml + '</div>' +

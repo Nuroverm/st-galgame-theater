@@ -3758,4 +3758,21 @@
   renderTheaterView();
   preloadSceneOutfits(0, { staticOnly: !shouldEagerPreloadTheater() });
   initSyncBindings();
+
+  // 楼层内「⚙ 差分/设置」按钮直接透传调用宿主魔法棒设置弹窗（轻量解耦，无需在每条楼层重复内嵌设置脚本）
+  (function bindInlineWandQuickBtn() {
+    const btn = document.getElementById('wandSettingsQuickBtn');
+    if (!btn || btn.__stQuickBound) return;
+    btn.__stQuickBound = true;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const hw = hostWindow();
+      if (typeof hw.__ST_THEATER_WAND_OPEN__ === 'function') {
+        hw.__ST_THEATER_WAND_OPEN__();
+      } else if (typeof window.__ST_THEATER_WAND_OPEN__ === 'function') {
+        window.__ST_THEATER_WAND_OPEN__();
+      }
+    });
+  })();
 })();
