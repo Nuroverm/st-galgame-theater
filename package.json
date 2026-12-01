@@ -1,0 +1,20 @@
+{
+  "name": "st-galgame-theater",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SillyTavern 纯正则「小剧场 × Galgame / Live2D」独立前端演出插件（三层解耦、零 MVU、宿主大屏 Portal 穿透、Web Audio 合成音效、Cache Storage 本地缓存）",
+  "main": "build-frontend.mjs",
+  "scripts": {
+    "build": "node scripts/build-dist.mjs",
+    "verify": "node scripts/build-dist.mjs"
+  },
+  "keywords": [
+    "sillytavern",
+    "tavern-helper",
+    "galgame",
+    "live2d",
+    "visual-novel",
+    "rolecard"
+  ],
+  "license": "MIT"
+}
