@@ -39,6 +39,10 @@ export function buildTheaterHtmlDoc(options = {}) {
     ? fs.readFileSync(options.enginePath, 'utf8').replace(/\r\n/g, '\n')
     : readUtf8('core/theater-engine.js');
 
+  const wandSettingsCode = options.includeWandSettings === false
+    ? ''
+    : '\n' + readUtf8('core/wand-settings.js');
+
   let presetInjection = '';
   if (options.presetCharacters && Object.keys(options.presetCharacters).length > 0) {
     presetInjection +=
@@ -66,7 +70,7 @@ export function buildTheaterHtmlDoc(options = {}) {
         'window.__WS_EMBEDDED_VIDEOS__=' + JSON.stringify(emb.videos || {}) + ';\n';
     }
   }
-  const combinedScript = embeddedInjection + adapterCode + presetInjection + '\n' + engineCode;
+  const combinedScript = embeddedInjection + adapterCode + presetInjection + '\n' + engineCode + wandSettingsCode;
 
   // 硬护栏 1：确保 <script> 内绝对不包含会被 String.prototype.replace 误解析的 $ 占位符
   if (/\$(?:[$&`'\d<])/.test(combinedScript)) {

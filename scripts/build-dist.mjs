@@ -22,9 +22,9 @@ const theaterRegexHtml = buildTheaterRegexHtml({
 });
 const streamingHtml = readStreamingTemplateHtml();
 
-// 2. 生成可直接双击打开的本地演示预览页
+// 2. 生成可直接双击打开的本地演示预览页（使用示例适配器以便体验角色差分鉴赏室与魔法棒设置）
 const rawDoc = buildTheaterHtmlDoc({
-  adapterPath: path.join(ROOT, 'adapters/generic-adapter.js'),
+  adapterPath: path.join(ROOT, 'adapters/example-adapter.js'),
   remoteAssets: true,
 });
 const demoScript = [
@@ -47,11 +47,16 @@ const match = replaced.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
 if (!match) throw new Error('替换后缺少 <script> 块');
 new vm.Script(match[1], { filename: 'dist_post_replace_check.js' });
 
+const wandStandalone = fs.readFileSync(path.join(ROOT, 'core/wand-settings.js'), 'utf8').replace(/\r\n/g, '\n');
+new vm.Script(wandStandalone, { filename: 'wand_settings_standalone.js' });
+
 fs.writeFileSync(path.join(DIST, 'theater-regex.html'), theaterRegexHtml, 'utf8');
 fs.writeFileSync(path.join(DIST, 'streaming-regex.html'), streamingHtml, 'utf8');
 fs.writeFileSync(path.join(DIST, 'preview.html'), previewHtml, 'utf8');
+fs.writeFileSync(path.join(DIST, 'wand-settings-standalone.js'), wandStandalone, 'utf8');
 
 console.log('DIST_BUILD_OK');
-console.log(' - dist/theater-regex.html  :', fs.statSync(path.join(DIST, 'theater-regex.html')).size, 'bytes');
-console.log(' - dist/streaming-regex.html:', fs.statSync(path.join(DIST, 'streaming-regex.html')).size, 'bytes');
-console.log(' - dist/preview.html        :', fs.statSync(path.join(DIST, 'preview.html')).size, 'bytes');
+console.log(' - dist/theater-regex.html          :', fs.statSync(path.join(DIST, 'theater-regex.html')).size, 'bytes');
+console.log(' - dist/streaming-regex.html        :', fs.statSync(path.join(DIST, 'streaming-regex.html')).size, 'bytes');
+console.log(' - dist/preview.html                :', fs.statSync(path.join(DIST, 'preview.html')).size, 'bytes');
+console.log(' - dist/wand-settings-standalone.js :', fs.statSync(path.join(DIST, 'wand-settings-standalone.js')).size, 'bytes');

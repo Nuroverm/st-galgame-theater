@@ -1161,13 +1161,28 @@
   const localAssetMap = new Map(); // 原始 URL -> 本地缓存 blob URL
 
   function loadTheaterPrefs() {
-    const prefs = { autoClose: true, localCache: true };
+    const prefs = {
+      autoClose: true,
+      localCache: true,
+      typeSpeedMs: 36,
+      autoDelayMs: 1650,
+      defaultAutoPlay: false,
+      preloadBeforePlay: true
+    };
     try {
       const raw = localStorage.getItem(THEATER_PREF_KEY);
       if (raw) {
         const p = JSON.parse(raw);
         if (typeof p.autoClose === 'boolean') prefs.autoClose = p.autoClose;
         if (typeof p.localCache === 'boolean') prefs.localCache = p.localCache;
+        if (typeof p.defaultAutoPlay === 'boolean') prefs.defaultAutoPlay = p.defaultAutoPlay;
+        if (typeof p.preloadBeforePlay === 'boolean') prefs.preloadBeforePlay = p.preloadBeforePlay;
+        if (Number.isFinite(Number(p.typeSpeedMs))) {
+          prefs.typeSpeedMs = Math.max(10, Math.min(120, Math.round(Number(p.typeSpeedMs))));
+        }
+        if (Number.isFinite(Number(p.autoDelayMs))) {
+          prefs.autoDelayMs = Math.max(500, Math.min(6000, Math.round(Number(p.autoDelayMs))));
+        }
       }
     } catch (_) {}
     return prefs;
@@ -1476,11 +1491,16 @@
 
     const finishPlay = () => {
       if (overlay) overlay.classList.remove('open');
+      if (theaterPrefs.defaultAutoPlay) {
+        autoPlay = true;
+        const autoBtn = document.getElementById('btnAuto');
+        if (autoBtn) autoBtn.classList.add('active');
+      }
       showLine(idx);
       if (typeof onReady === 'function') onReady();
     };
 
-    if (!tasks.length || !overlay) {
+    if (theaterPrefs.preloadBeforePlay === false || !tasks.length || !overlay) {
       finishPlay();
       return;
     }
@@ -2759,7 +2779,7 @@
         document.getElementById('galHintText').textContent =
           currentIdx >= scriptLines.length - 1 ? '演出完毕 · 点击重播' : '点击继续';
         if (autoPlay && currentIdx < scriptLines.length - 1) {
-          autoTimer = setTimeout(() => { if (stageActive && autoPlay) showLine(currentIdx + 1); }, 1650);
+          autoTimer = setTimeout(() => { if (stageActive && autoPlay) showLine(currentIdx + 1); }, theaterPrefs.autoDelayMs || 1650);
         } else if (theaterPrefs.autoClose && currentIdx >= scriptLines.length - 1 && stageActive) {
           const closeIdx = currentIdx;
           autoTimer = setTimeout(() => {
@@ -2773,10 +2793,11 @@
       if (ch && !/\s/.test(ch)) {
         WsTheaterAudio.playTypeTick(speakerName || '');
       }
+      const baseMs = theaterPrefs.typeSpeedMs || 36;
       const isMajor = /[。！？…\n]/.test(ch);
       const isMinor = /[，、；：—]/.test(ch);
       currentCharIsPause = isMajor || isMinor;
-      typingTimer = setTimeout(tick, isMajor ? 125 : (isMinor ? 75 : 36));
+      typingTimer = setTimeout(tick, isMajor ? Math.round(baseMs * 3.4) : (isMinor ? Math.round(baseMs * 2.1) : baseMs));
     }
     tick();
   }
@@ -3687,6 +3708,8 @@
     externalSyncRaf = requestAnimationFrame(() => {
       externalSyncRaf = 0;
       userCfg = loadSharedConfig();
+      theaterPrefs = loadTheaterPrefs();
+      if (theaterPrefs.defaultAutoPlay && stageActive) autoPlay = true;
       clearPreloadPool();
       preloadedUrls.clear();
       renderTheaterView();
