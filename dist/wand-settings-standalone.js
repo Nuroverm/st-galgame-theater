@@ -517,7 +517,7 @@
     hw.__ST_THEATER_WAND_OPEN__ = openSettingsModal;
 
     function injectIntoExtensionsMenu() {
-      const menu = hd.getElementById('extensionsMenu');
+      const menu = hd.getElementById('extensionsMenu') || hd.querySelector('#extensionsMenu');
       if (!menu) return false;
       if (hd.getElementById(WAND_ITEM_ID)) return true;
 
@@ -531,16 +531,28 @@
       item.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
+        try { menu.style.display = 'none'; } catch (_) {}
         if (typeof hw.__ST_THEATER_WAND_OPEN__ === 'function') hw.__ST_THEATER_WAND_OPEN__();
       });
       menu.appendChild(item);
       return true;
     }
 
-    if (injectIntoExtensionsMenu()) return;
+    // 绑定小剧场按钮旁边的快捷设置按钮（楼层双保险）
+    const inlineGearBtn = document.getElementById('wandSettingsQuickBtn');
+    if (inlineGearBtn && !inlineGearBtn.__stWandBound) {
+      inlineGearBtn.__stWandBound = true;
+      inlineGearBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSettingsModal();
+      });
+    }
 
-    // 独立预览页无 #extensionsMenu 时，右上角挂载一枚精巧的模拟魔法棒入口便于测试
-    const isStandalonePreview = hw === window && !hd.getElementById('send_form');
+    injectIntoExtensionsMenu();
+
+    // 独立预览页无酒馆输入框时，右上角挂载模拟魔法棒入口
+    const isStandalonePreview = hw === window && !hd.getElementById('send_form') && !hd.getElementById('extensionsMenuButton');
     if (isStandalonePreview) {
       if (!hd.getElementById(FALLBACK_BTN_ID)) {
         const btn = hd.createElement('button');
@@ -559,13 +571,22 @@
       return;
     }
 
-    // 酒馆宿主延迟渲染 #extensionsMenu 时监听挂载（单例守护）
+    // 每次点击魔法棒按钮时补注（防止酒馆动态清空/重建 #extensionsMenu）
+    if (!hw.__ST_THEATER_WAND_CLICK_HOOK__) {
+      hw.__ST_THEATER_WAND_CLICK_HOOK__ = true;
+      hd.addEventListener('click', function (ev) {
+        const t = ev && ev.target;
+        if (t && t.closest && t.closest('#extensionsMenuButton')) {
+          setTimeout(injectIntoExtensionsMenu, 0);
+          setTimeout(injectIntoExtensionsMenu, 60);
+        }
+      }, true);
+    }
+
+    // 宿主延迟渲染 #extensionsMenu 时监听挂载（单例守护）
     if (!hw.__ST_THEATER_WAND_OBSERVER__) {
       const obs = new hw.MutationObserver(function () {
-        if (injectIntoExtensionsMenu()) {
-          try { obs.disconnect(); } catch (_) {}
-          hw.__ST_THEATER_WAND_OBSERVER__ = null;
-        }
+        injectIntoExtensionsMenu();
       });
       obs.observe(hd.body, { childList: true, subtree: true });
       hw.__ST_THEATER_WAND_OBSERVER__ = obs;
